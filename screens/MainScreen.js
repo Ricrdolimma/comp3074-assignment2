@@ -3,12 +3,11 @@ import {
   ScrollView,
   Text,
   TextInput,
-  StyleSheet,
   Button,
   View,
 } from 'react-native';
 
-export default function MainScreen() {
+export default function MainScreen({ styles }) {
   const [hours, setHours] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
   const [taxRate, setTaxRate] = useState('');
@@ -124,37 +123,3 @@ export default function MainScreen() {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    padding: 24,
-    gap: 12,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 12,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#fff',
-  },
-  error: {
-    color: '#b00020',
-    fontSize: 16,
-  },
-  results: {
-    marginTop: 12,
-    padding: 16,
-    backgroundColor: '#e8eef5',
-    borderRadius: 8,
-    gap: 10,
-  },
-  resultText: {
-    fontSize: 18,
-  },
-});
