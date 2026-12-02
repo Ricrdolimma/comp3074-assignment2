@@ -4,7 +4,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import {
-  Button,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,7 +14,7 @@ import {
 
 const Drawer = createDrawerNavigator();
 
-function MainScreen() {
+function MainScreen({ navigation }) {
   const [hours, setHours] = useState('');
   const [hourlyRate, setHourlyRate] = useState('');
   const [taxRate, setTaxRate] = useState('');
@@ -74,60 +73,107 @@ function MainScreen() {
 
   return (
     <ScrollView
+      style={mainStyles.screen}
       contentContainerStyle={mainStyles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={mainStyles.title}>Pay Calculator</Text>
+      <View style={mainStyles.content}>
+        <Text style={mainStyles.eyebrow}>COMP3074 · ASSIGNMENT 2</Text>
+        <Text style={mainStyles.heading}>Pay Calculator</Text>
+        <Text style={mainStyles.description}>
+          Enter your hours, hourly rate, and tax rate to see your pay breakdown.
+        </Text>
 
-      <Text>Hours worked</Text>
-      <TextInput
-        style={mainStyles.input}
-        placeholder="e.g. 35"
-        keyboardType="decimal-pad"
-        value={hours}
-        onChangeText={setHours}
-      />
+        <View style={mainStyles.card}>
+          <Text style={mainStyles.cardTitle}>Your work details</Text>
 
-      <Text>Hourly rate ($)</Text>
-      <TextInput
-        style={mainStyles.input}
-        placeholder="e.g. 20"
-        keyboardType="decimal-pad"
-        value={hourlyRate}
-        onChangeText={setHourlyRate}
-      />
+          <View style={mainStyles.field}>
+            <Text style={mainStyles.label}>HOURS WORKED</Text>
+            <TextInput
+              style={mainStyles.input}
+              placeholder="e.g. 35"
+              placeholderTextColor="#8A98AA"
+              keyboardType="decimal-pad"
+              value={hours}
+              onChangeText={setHours}
+              accessibilityLabel="Hours worked"
+            />
+          </View>
 
-      <Text>Tax rate (%)</Text>
-      <TextInput
-        style={mainStyles.input}
-        placeholder="e.g. 10 for 10%"
-        keyboardType="decimal-pad"
-        value={taxRate}
-        onChangeText={setTaxRate}
-      />
+          <View style={mainStyles.field}>
+            <Text style={mainStyles.label}>HOURLY RATE ($)</Text>
+            <TextInput
+              style={mainStyles.input}
+              placeholder="e.g. 20"
+              placeholderTextColor="#8A98AA"
+              keyboardType="decimal-pad"
+              value={hourlyRate}
+              onChangeText={setHourlyRate}
+              accessibilityLabel="Hourly rate in dollars"
+            />
+          </View>
 
-      <Button title="Calculate" onPress={calculatePay} />
-
-      {error ? (
-        <Text style={mainStyles.error}>{error}</Text>
-      ) : null}
-
-      {results && (
-        <View style={mainStyles.results}>
-          <Text style={mainStyles.resultText}>
-            Pay: ${results.pay.toFixed(2)}
-          </Text>
-          <Text style={mainStyles.resultText}>
-            Overtime pay: ${results.overtimePay.toFixed(2)}
-          </Text>
-          <Text style={mainStyles.resultText}>
-            Total pay: ${results.totalPay.toFixed(2)}
-          </Text>
-          <Text style={mainStyles.resultText}>
-            Tax: ${results.tax.toFixed(2)}
-          </Text>
+          <View style={mainStyles.field}>
+            <Text style={mainStyles.label}>TAX RATE (%)</Text>
+            <TextInput
+              style={mainStyles.input}
+              placeholder="e.g. 10 for 10%"
+              placeholderTextColor="#8A98AA"
+              keyboardType="decimal-pad"
+              value={taxRate}
+              onChangeText={setTaxRate}
+              accessibilityLabel="Tax rate percent"
+            />
+          </View>
         </View>
-      )}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={calculatePay}
+          style={({ pressed }) => [
+            mainStyles.calculateButton,
+            pressed && mainStyles.calculateButtonPressed,
+          ]}
+        >
+          <Text style={mainStyles.calculateButtonText}>Calculate pay</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('About')}
+          style={({ pressed }) => [
+            mainStyles.calculateButton,
+            pressed && mainStyles.calculateButtonPressed,
+          ]}
+        >
+          <Text style={mainStyles.calculateButtonText}>About</Text>
+        </Pressable>
+
+        {error ? <Text style={mainStyles.error}>{error}</Text> : null}
+
+        {results && (
+          <View style={mainStyles.resultsCard}>
+            <Text style={mainStyles.cardTitle}>Pay breakdown</Text>
+            <View style={mainStyles.resultRow}>
+              <Text style={mainStyles.resultLabel}>Regular pay</Text>
+              <Text style={mainStyles.resultValue}>${results.pay.toFixed(2)}</Text>
+            </View>
+            <View style={mainStyles.resultRow}>
+              <Text style={mainStyles.resultLabel}>Overtime pay</Text>
+              <Text style={mainStyles.resultValue}>${results.overtimePay.toFixed(2)}</Text>
+            </View>
+            <View style={mainStyles.divider} />
+            <View style={mainStyles.resultRow}>
+              <Text style={mainStyles.totalLabel}>Total pay</Text>
+              <Text style={mainStyles.totalValue}>${results.totalPay.toFixed(2)}</Text>
+            </View>
+            <View style={mainStyles.resultRow}>
+              <Text style={mainStyles.resultLabel}>Tax</Text>
+              <Text style={mainStyles.resultValue}>${results.tax.toFixed(2)}</Text>
+            </View>
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -168,6 +214,8 @@ function AboutScreen({ navigation }) {
         >
           <Text style={aboutStyles.backButtonText}>Back to calculator</Text>
         </Pressable>
+
+
       </View>
     </ScrollView>
   );
@@ -189,36 +237,137 @@ export default function App() {
 }
 
 const mainStyles = StyleSheet.create({
-  container: {
-    padding: 24,
-    gap: 12,
+  screen: {
+    flex: 1,
+    backgroundColor: '#F3F6FA',
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    paddingTop: 36,
+    paddingBottom: 40,
+  },
+  content: {
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
+  },
+  eyebrow: {
+    color: '#3461A8',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.5,
     marginBottom: 12,
+  },
+  heading: {
+    color: '#14233B',
+    fontSize: 32,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  description: {
+    color: '#53647C',
+    fontSize: 16,
+    lineHeight: 24,
+    marginBottom: 30,
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E0E7F0',
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 24,
+    marginBottom: 24,
+  },
+  cardTitle: {
+    color: '#14233B',
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 24,
+  },
+  field: {
+    gap: 8,
+    marginBottom: 20,
+  },
+  label: {
+    color: '#60728A',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.3,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#999',
-    borderRadius: 8,
-    padding: 12,
+    borderColor: '#D8E1EC',
+    borderRadius: 12,
+    minHeight: 52,
+    paddingHorizontal: 16,
     fontSize: 16,
-    backgroundColor: '#fff',
+    color: '#14233B',
+    backgroundColor: '#FFFFFF',
+  },
+  calculateButton: {
+    alignItems: 'center',
+    backgroundColor: '#2458A6',
+    borderRadius: 14,
+    minHeight: 52,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  calculateButtonPressed: {
+    backgroundColor: '#1B457F',
+  },
+  calculateButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   error: {
     color: '#b00020',
     fontSize: 16,
+    marginBottom: 20,
   },
-  results: {
-    marginTop: 12,
-    padding: 16,
-    backgroundColor: '#e8eef5',
-    borderRadius: 8,
-    gap: 10,
+  resultsCard: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E0E7F0',
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 24,
   },
-  resultText: {
+  resultRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: 12,
+    marginBottom: 16,
+  },
+  resultLabel: {
+    color: '#53647C',
+    fontSize: 16,
+    flexShrink: 1,
+  },
+  resultValue: {
+    color: '#14233B',
+    fontSize: 17,
+    fontWeight: '700',
+    textAlign: 'right',
+  },
+  divider: {
+    backgroundColor: '#E8EDF4',
+    height: 1,
+    marginBottom: 20,
+  },
+  totalLabel: {
+    color: '#14233B',
     fontSize: 18,
+    fontWeight: '700',
+    flexShrink: 1,
+  },
+  totalValue: {
+    color: '#2458A6',
+    fontSize: 18,
+    fontWeight: '800',
+    textAlign: 'right',
   },
 });
 
